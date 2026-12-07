@@ -90,6 +90,6 @@ def calculate_route(request: RouteRequest) -> RouteResponse:
         )
     except RuntimeError as err:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY if hasattr(status, "HTTP_422_UNPROCESSABLE_CONTENT") else 422,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT if hasattr(status, "HTTP_422_UNPROCESSABLE_CONTENT") else 422,
             detail=str(err)
         )

@@ -1,19 +1,48 @@
-# NAVIA: Accessible Indoor Navigation & Tactile Haptic Wearable
+# NAVIA — Accessible Indoor Navigation & Tactile Haptic Wearable
 
-[![Python](https://img.shields.io/badge/Python-3.11%20%7C%203.13-3776AB?logo=python&logoColor=white)](https://fastapi.tiangolo.com)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
-[![NetworkX](https://img.shields.io/badge/NetworkX-3.2+-blue)](https://networkx.org)
-[![Flutter](https://img.shields.io/badge/Flutter-3.19+-02569B?logo=flutter&logoColor=white)](https://flutter.dev)
-[![ESP32-C3](https://img.shields.io/badge/ESP32--C3-SuperMini%20RISC--V-E7352C?logo=espressif&logoColor=white)](https://espressif.com)
-[![Docker](https://img.shields.io/badge/Docker-Multi--Stage-2496ED?logo=docker&logoColor=white)](https://docker.com)
+NAVIA is an indoor navigation system designed for visually impaired and wheelchair users in complex indoor environments such as hospitals and public buildings. It combines a **FastAPI + NetworkX** accessibility-constrained graph routing backend, a **Flutter** mobile client with **Google ML Kit OCR** sign anchoring and text-to-speech guidance, and **ESP32-C3** wearable firmware with dual-motor directional haptics and **VL53L0X** Time-of-Flight obstacle detection.
 
-**NAVIA** is an end-to-end, high-precision indoor navigation platform designed for visually impaired and wheelchair users. NAVIA fuses **computer vision sign recognition (Google ML Kit OCR)** on mobile devices, **accessibility-constrained graph pathfinding (FastAPI + NetworkX)** in the cloud, and **dual-motor directional haptics with Time-of-Flight obstacle sensing (ESP32-C3 + VL53L0X)** on a tactile wrist/belt wearable.
+Selected for the **Vishwakarma Award (Maker Bhawan, IIT Indore)** — advanced to **Phase 3 (Prototype Stage)**.
 
 ---
 
-## 1. System Architecture
+## Problem Statement
 
-The following diagram illustrates how the three tiers communicate synchronously and asynchronously:
+Standard GPS navigation fails indoors, leaving visually impaired and mobility-restricted visitors dependent on sighted assistance inside large multi-story facilities such as hospitals, clinics, and campuses. Existing indoor positioning solutions often require expensive Bluetooth beacon grids or infrastructure overhauls, and rarely account for physical accessibility constraints such as stairwells or narrow doorways.
+
+## Solution
+
+NAVIA removes the need for heavy indoor beacon infrastructure by combining three layers:
+
+1. **Camera-based sign anchoring (Mobile):** The Flutter app uses Google ML Kit OCR to recognize existing room and corridor signs (e.g., `MAIN ENTRANCE`, `ROOM 214`, `PHARMACY`) and resolve them to graph nodes.
+2. **Accessibility-constrained routing (Backend):** A FastAPI + NetworkX engine dynamically prunes stairs and doorways narrower than the user's `min_door_width` before computing shortest paths with Dijkstra's algorithm and synthesizing relative turn vectors (`LEFT`, `RIGHT`, `STRAIGHT`, `ARRIVE`) plus BLE haptic commands (`L`, `R`, `F`, `S`).
+3. **Tactile guidance and obstacle alerts (Wearable):** An ESP32-C3 wearable connected over BLE 5.0 delivers directional vibration pulses through NPN-switched motors and continuously polls a VL53L0X Time-of-Flight sensor to trigger immediate stop alerts for obstacles closer than 70 cm.
+
+---
+
+## Features
+
+- **Accessibility-Constrained Pathfinding (`backend/`):** Weighted undirected multi-floor graph using NetworkX Dijkstra shortest path (`weight="distance_meters"`), dynamically filtering stairs and narrow passages based on `UserProfile`.
+- **2D Turn-Vector Synthesis:** Computes planar bearing changes via cross/dot products (`> 35°` left, `< -35°` right, otherwise straight) and handles vertical floor transitions (`ELEVATOR_UP/DOWN`, `STAIRS_UP/DOWN`).
+- **OCR Sign Anchoring & Voice Guidance (`mobile/`):** Real-time camera sign scanning via Google ML Kit OCR, high-contrast accessible HUD, and Text-to-Speech announcements with hazard interruption.
+- **Offline Fallback & OTA Updates (`mobile/`):** Built-in offline fallback routes/nodes when network connectivity drops, plus an in-app Over-The-Air update checker (`UpdateService`) that checks GitHub Releases for newer `.apk` builds.
+- **BLE Haptic & Proximity Firmware (`firmware/`):** Non-blocking `millis()` haptic state machine on ESP32-C3 SuperMini driving left/right vibration motors via NPN transistors, paired with 20 Hz VL53L0X ToF proximity polling and BLE notifications (`OBSTACLE:<mm>`).
+- **Containerized Backend & Automated APK Builds (`deploy/`, `.github/workflows/`):** Multi-stage Docker build with health checks and a GitHub Actions workflow (`build-apk.yml`) for building release APKs.
+
+---
+
+## Technology Stack
+
+| Layer | Technologies |
+|---|---|
+| **Backend** | Python 3.11+, FastAPI, Pydantic, NetworkX, Uvicorn, Pytest |
+| **Mobile** | Flutter (Dart), Google ML Kit Text Recognition, Camera, FlutterBluePlus (BLE), FlutterTTS, HTTP |
+| **Firmware** | C++ (Arduino / PlatformIO), ESP32-C3 SuperMini (RISC-V), BLE 5.0 GATT, VL53L0X ToF (I2C) |
+| **Deployment & CI** | Docker (multi-stage), Docker Compose, Render, GitHub Actions |
+
+---
+
+## System Architecture
 
 ```mermaid
 sequenceDiagram
@@ -27,150 +56,118 @@ sequenceDiagram
 
     User->>Phone: Selects "Room 214" (Wheelchair Mode ON)
     Camera->>Phone: Scans door sign "MAIN ENTRANCE"
-    Phone->>Backend: POST /api/v1/route (start: ENTRANCE, dest: Room 214, wheelchair: true)
-    Backend->>Backend: Prunes stairs & narrow doors, runs Dijkstra
-    Backend-->>Phone: Route: [Entrance -> Lobby -> Elevator -> L2 -> Room 214] + Steps
-    Phone->>Phone: TTS: "Proceed forward 10 meters into main lobby"
-    Phone->>Wearable: BLE Write: 'F' (Forward)
-    
-    Note over Phone,Wearable: Turn Negotiation
-    Phone->>Phone: Step 2: "Turn left towards Elevator Bank"
-    Phone->>Wearable: BLE Write: 'L' (Left Motor Pulses)
-    Wearable->>User: Dual-pulse vibration on Left Wrist/Belt (GPIO 0)
+    Phone->>Backend: POST /api/v1/route (start: MAIN ENTRANCE, dest: Room 214, wheelchair: true)
+    Backend->>Backend: Prunes stairs & narrow doors, runs Dijkstra shortest path
+    Backend-->>Phone: Route nodes + turn-by-turn steps + BLE commands (L/R/F/S)
+    Phone->>Phone: TTS: "Proceed forward 10.0 meters towards Lobby Information Desk"
+    Phone->>Wearable: BLE Write: 'L' / 'R' / 'S'
+    Wearable->>User: Directional vibration pulses on Left/Right motor (GPIO 0 / 1)
 
-    Note over Wearable,ToF: Proximity Obstacle Detection (< 70cm)
-    ToF->>Wearable: Object detected at 450mm
-    Wearable->>Wearable: Urgent 3x Haptic Burst on Both Motors (GPIO 0 & 1)
+    Note over Wearable,ToF: Continuous Proximity Detection (< 70 cm)
+    ToF->>Wearable: Object detected at 450 mm
+    Wearable->>Wearable: 3x Haptic Burst on Both Motors (GPIO 0 & 1)
     Wearable-->>Phone: BLE Notify: "OBSTACLE:450 mm"
-    Phone->>Phone: TTS Urgent: "Hazard! Obstacle detected ahead! Stop!"
+    Phone->>Phone: TTS Alert: "Hazard! Obstacle detected ahead! Stop!"
 ```
 
 ---
 
-## 2. Repository Structure
+## Project Structure
 
-```
+```text
 NAVIA/
-├── backend/                        # Python FastAPI Indoor Graph Router
+├── .github/workflows/
+│   └── build-apk.yml                 # Automated Android release APK build
+├── backend/                          # FastAPI Indoor Graph Routing Engine
 │   ├── app/
-│   │   ├── __init__.py
-│   │   ├── main.py                 # FastAPI endpoints (/health, /nodes, /route)
-│   │   ├── models.py               # Pydantic schemas (UserProfile, RouteRequest, Steps)
-│   │   ├── graph_engine.py         # NetworkX accessibility pruning & turn calculations
+│   │   ├── main.py                   # REST API endpoints (/health, /api/v1/buildings, /nodes, /route)
+│   │   ├── models.py                 # Pydantic schemas (UserProfile, RouteRequest, RouteResponse)
+│   │   ├── graph_engine.py           # NetworkX accessibility pruning, Dijkstra routing, turn synthesis
 │   │   └── data/
-│   │       └── building_mock.json  # Multi-story facility nodes & edge geometry
+│   │       └── building_mock.json    # Multi-story facility nodes & edge geometry
 │   ├── tests/
-│   │   ├── __init__.py
-│   │   └── test_router.py          # Pytest suite verifying routing & accessibility
-│   ├── requirements.txt
-│   └── pytest.ini
-│
-├── mobile/                         # Flutter Cross-Platform Client
-│   ├── pubspec.yaml                # FlutterBluePlus, ML Kit OCR, Camera, FlutterTTS
-│   ├── android/app/src/main/
-│   │   └── AndroidManifest.xml     # BLE, Camera & Location runtime permissions
-│   └── lib/
-│       ├── main.dart               # Theme and app initialization
-│       ├── models/
-│       │   └── navigation_models.dart
-│       ├── services/
-│       │   ├── api_service.dart    # HTTP routing client & offline fallback simulation
-│       │   ├── ble_service.dart    # BLE GATT manager for 'NAVIA-Wearable'
-│       │   └── tts_service.dart    # Vocal guidance and hazard interruption
-│       ├── widgets/
-│       │   ├── direction_hud.dart  # High-contrast turn HUD & proximity alert card
-│       │   └── camera_ocr_overlay.dart # Viewfinder targeting reticle & sign badges
-│       └── screens/
-│           ├── navigation_screen.dart # Core screen: OCR + Voice + Haptic sync
-│           └── ble_setup_screen.dart  # Device discovery & manual haptic tests
-│
-├── firmware/                       # ESP32-C3 SuperMini Embedded Firmware
-│   ├── platformio.ini              # PlatformIO environment (pololu/VL53L0X)
-│   ├── README.md                   # NPN transistor schematics & wiring specifications
-│   ├── include/
-│   │   └── config.h                # Hardware pin definitions & BLE UUIDs
-│   └── src/
-│       └── main.cpp                # Non-blocking BLE GATT server & ToF polling
-│
-├── deploy/                         # Production Deployment & Containers
-│   ├── Dockerfile                  # Multi-stage hardened Python 3.11 image
-│   └── docker-compose.yml          # Backend service orchestration & health checks
-│
-└── README.md                       # Master Architecture & Setup Guide
+│   │   └── test_router.py            # Pytest suite (routing, accessibility filtering, OCR aliases)
+│   ├── .env.example                  # Backend environment variable template
+│   ├── pytest.ini
+│   └── requirements.txt
+├── mobile/                           # Flutter Cross-Platform Mobile Client
+│   ├── android/                      # Android Gradle config, permissions, MainActivity.kt
+│   ├── lib/
+│   │   ├── main.dart
+│   │   ├── models/navigation_models.dart
+│   │   ├── screens/
+│   │   │   ├── navigation_screen.dart
+│   │   │   └── ble_setup_screen.dart
+│   │   ├── services/
+│   │   │   ├── api_service.dart      # HTTP routing client + offline fallback
+│   │   │   ├── ble_service.dart      # BLE GATT client for 'NAVIA-Wearable'
+│   │   │   ├── tts_service.dart      # Audio guidance & hazard interruption
+│   │   │   └── update_service.dart   # GitHub Releases OTA update checker
+│   │   └── widgets/
+│   │       ├── direction_hud.dart
+│   │       └── camera_ocr_overlay.dart
+│   └── pubspec.yaml
+├── firmware/                         # ESP32-C3 SuperMini Embedded Firmware
+│   ├── include/config.h              # Pin definitions, BLE UUIDs, ToF thresholds
+│   ├── src/main.cpp                  # BLE GATT server, non-blocking haptic engine, ToF polling
+│   ├── platformio.ini
+│   └── README.md                     # NPN transistor switching & wiring details
+├── deploy/
+│   ├── Dockerfile                    # Multi-stage non-root Python 3.11 container
+│   └── docker-compose.yml
+├── LICENSE
+└── README.md
 ```
 
 ---
 
-## 3. Module Details & Quickstart
+## Installation
 
-### Module 1: Python FastAPI Graph Engine (`/backend`)
+### 1. Backend (FastAPI)
 
-The backend models the indoor physical plant as a multi-floor weighted undirected graph.
-
-#### Core Capabilities:
-1. **Dynamic Accessibility Pruning**: When `wheelchair_user: true` or `avoid_stairs: true`, edges flagged with `has_stairs` are removed before pathfinding. Edges with `width_meters < user_profile.min_door_width` are also pruned.
-2. **Deterministic Fallbacks**: Elevator banks (`L1_ELEVATOR` <-> `L2_ELEVATOR`) provide seamless vertical transport for mobility-restricted users.
-3. **Turn Vector Synthesis**: Computes 2D heading changes across consecutive nodes using planar cross/dot products:
-   - $\theta > 35^\circ \rightarrow$ **LEFT** (BLE Command `'L'`)
-   - $\theta < -35^\circ \rightarrow$ **RIGHT** (BLE Command `'R'`)
-   - $-35^\circ \le \theta \le 35^\circ \rightarrow$ **STRAIGHT** (BLE Command `'F'`)
-   - Arrival $\rightarrow$ **ARRIVE** (BLE Command `'S'`)
-
-#### Run Backend Locally:
 ```bash
 cd backend
 python -m pip install -r requirements.txt
 uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 ```
 
-#### Run Test Suite:
+Run the backend test suite:
+
 ```bash
 cd backend
 python -m pytest
 ```
 
----
+### 2. Backend via Docker
 
-### Module 2: Flutter Cross-Platform Mobile App (`/mobile`)
+```bash
+cd deploy
+docker compose up -d --build
+```
 
-The mobile app acts as the sensor fusion hub for the visually impaired user.
+### 3. Mobile Client (Flutter)
 
-#### Key Features:
-- **Google ML Kit OCR**: Real-time sign recognition (e.g., scanning "Room 214" or "Elevator 1") anchors the user's position when GPS is unavailable indoors.
-- **Flutter Blue Plus (BLE)**: Scans for peripheral `NAVIA-Wearable`, pairs, and dispatches command bytes:
-  - `'L'`: Left motor pulse sequence
-  - `'R'`: Right motor pulse sequence
-  - `'S'`: Dual-motor emergency stop pulse sequence
-- **Continuous ToF Proximity Ingestion**: Subscribes to the ESP32 TX characteristic (`beb5483f-...`). When the wearable detects an obstacle $<70\text{ cm}$, the app triggers an immediate audio announcement: *"Hazard alert! Obstacle detected within 70 centimeters. Stop!"*.
-- **High-Contrast Accessible UI**: Giant direction icons, high-contrast dark palette (`#0F172A`, `#1E293B`, `#38BDF8`), and tactile buttons.
+Requires Flutter 3.19+ and Android SDK (minSdkVersion 24).
 
-#### Run Flutter App:
 ```bash
 cd mobile
 flutter pub get
 flutter run
 ```
 
----
+To point the mobile build at a custom backend URL:
 
-### Module 3: ESP32-C3 Wearable Firmware (`/firmware`)
+```bash
+flutter run --dart-define=NAVIA_API_URL=http://<YOUR_LOCAL_IP>:8000
+```
 
-The wearable uses an **ESP32-C3 SuperMini** (RISC-V 32-bit single-core MCU) featuring integrated BLE 5.0.
+### 4. Wearable Firmware (ESP32-C3 via PlatformIO)
 
-#### Hardware Pinout:
-- **GPIO 0**: Left Haptic Vibration Motor (via NPN Transistor Base)
-- **GPIO 1**: Right Haptic Vibration Motor (via NPN Transistor Base)
-- **GPIO 7**: I2C SDA (VL53L0X Time-of-Flight Sensor)
-- **GPIO 6**: I2C SCL (VL53L0X Time-of-Flight Sensor)
+Hardware pinout (see [firmware/README.md](firmware/README.md) for full NPN transistor wiring and flyback diode schematics):
+- **GPIO 0:** Left Haptic Motor (via NPN transistor base + 1 kOhm resistor)
+- **GPIO 1:** Right Haptic Motor (via NPN transistor base + 1 kOhm resistor)
+- **GPIO 7 / GPIO 6:** VL53L0X I2C SDA / SCL
 
-#### NPN Transistor Switching Logic:
-Vibration coin motors draw up to 100mA, exceeding the ESP32-C3's 20mA GPIO threshold. Each motor is switched using an NPN transistor (e.g., 2N2222 or SS8050):
-- Microcontroller GPIO $\rightarrow$ $1\text{ k}\Omega$ resistor $\rightarrow$ Transistor Base
-- Motor connected between $+3.3\text{V}/+5\text{V}$ and Transistor Collector
-- Flyback diode ($1\text{N}4148$) across motor leads protects against inductive spikes
-- Transistor Emitter connected directly to GND
-
-#### Flash Firmware via PlatformIO:
 ```bash
 cd firmware
 pio run --target upload
@@ -179,21 +176,31 @@ pio device monitor -b 115200
 
 ---
 
-### Module 4: Production Deployment (`/deploy`)
+## Configuration
 
-The backend is packaged using a **multi-stage Docker build** (non-root execution, minimal attack surface):
+Copy `backend/.env.example` to `backend/.env` and configure as needed:
 
-#### Launch Container Stack:
-```bash
-cd deploy
-docker compose up -d --build
-```
+| Variable | Default | Description |
+|---|---|---|
+| `CORS_ORIGINS` | `*` | Comma-separated allowed CORS origins for the API |
+| `BUILDING_DATA_PATH` | `backend/app/data/building_mock.json` | Optional path to a custom building graph JSON file |
+| `ENVIRONMENT` | `development` | Container runtime environment (`development` / `production`) |
+| `LOG_LEVEL` | `info` | Uvicorn log level |
+| `PORT` | `8000` | Backend HTTP port |
+| `WORKERS` | `2` | Worker count for Docker deployment |
 
-#### Health Check:
+For the mobile app, `NAVIA_API_URL` defaults to the deployed Render backend (`https://navia-ritk.onrender.com`) and can be overridden at build/run time via `--dart-define=NAVIA_API_URL=<url>`.
+
+---
+
+## Usage Examples
+
+### Health Check
+
 ```bash
 curl http://localhost:8000/health
 ```
-Response:
+
 ```json
 {
   "status": "healthy",
@@ -203,29 +210,27 @@ Response:
 }
 ```
 
----
+### Calculate an Accessible Route (`POST /api/v1/route`)
 
-## 4. API Specification & Sample Payloads
-
-### POST `/api/v1/route`
-
-#### Request Payload:
-```json
-{
-  "building_id": "campus_med_center",
-  "start_node_id": "MAIN ENTRANCE",
-  "destination_label": "Room 214",
-  "user_profile": {
-    "wheelchair_user": true,
-    "visually_impaired": true,
-    "min_door_width": 0.9,
-    "avoid_stairs": true,
-    "walking_speed_mps": 0.9
-  }
-}
+```bash
+curl -X POST http://localhost:8000/api/v1/route \
+  -H "Content-Type: application/json" \
+  -d '{
+    "building_id": "campus_med_center",
+    "start_node_id": "MAIN ENTRANCE",
+    "destination_label": "Room 214",
+    "user_profile": {
+      "wheelchair_user": true,
+      "visually_impaired": true,
+      "min_door_width": 0.9,
+      "avoid_stairs": true,
+      "walking_speed_mps": 0.9
+    }
+  }'
 ```
 
-#### Response Payload:
+Response excerpt:
+
 ```json
 {
   "building_id": "campus_med_center",
@@ -243,93 +248,44 @@ Response:
     "L2_LOBBY",
     "L2_CORR_E",
     "L2_ROOM_214"
-  ],
-  "steps": [
-    {
-      "step_index": 0,
-      "from_node": "L1_ENTRANCE",
-      "to_node": "L1_LOBBY",
-      "instruction": "Proceed forward 10.0 meters towards Lobby Information Desk.",
-      "turn_type": "STRAIGHT",
-      "ble_command": "F",
-      "distance_meters": 10.0,
-      "floor": 1,
-      "landmark_hint": "Lobby Information Desk"
-    },
-    {
-      "step_index": 1,
-      "from_node": "L1_LOBBY",
-      "to_node": "L1_ELEVATOR",
-      "instruction": "Turn right and walk 16.0 meters towards Elevator Bank Level 1.",
-      "turn_type": "RIGHT",
-      "ble_command": "R",
-      "distance_meters": 16.0,
-      "floor": 1,
-      "landmark_hint": "Elevator Bank Level 1"
-    },
-    {
-      "step_index": 2,
-      "from_node": "L1_ELEVATOR",
-      "to_node": "L2_ELEVATOR",
-      "instruction": "Take the elevator up to Floor 2.",
-      "turn_type": "ELEVATOR_UP",
-      "ble_command": "F",
-      "distance_meters": 4.0,
-      "floor": 1,
-      "landmark_hint": "Elevator Bank Level 2"
-    },
-    {
-      "step_index": 3,
-      "from_node": "L2_ELEVATOR",
-      "to_node": "L2_LOBBY",
-      "instruction": "Continue straight for 16.0 meters towards Level 2 Central Hall.",
-      "turn_type": "STRAIGHT",
-      "ble_command": "F",
-      "distance_meters": 16.0,
-      "floor": 2,
-      "landmark_hint": "Level 2 Central Hall"
-    },
-    {
-      "step_index": 4,
-      "from_node": "L2_LOBBY",
-      "to_node": "L2_CORR_E",
-      "instruction": "Turn right and walk 10.0 meters towards East Corridor Level 2.",
-      "turn_type": "RIGHT",
-      "ble_command": "R",
-      "distance_meters": 10.0,
-      "floor": 2,
-      "landmark_hint": "East Corridor Level 2"
-    },
-    {
-      "step_index": 5,
-      "from_node": "L2_CORR_E",
-      "to_node": "L2_ROOM_214",
-      "instruction": "Turn left and walk 8.0 meters towards Room 214 - Radiology Lab.",
-      "turn_type": "LEFT",
-      "ble_command": "L",
-      "distance_meters": 8.0,
-      "floor": 2,
-      "landmark_hint": "Room 214 - Radiology Lab"
-    },
-    {
-      "step_index": 6,
-      "from_node": "L2_ROOM_214",
-      "to_node": "L2_ROOM_214",
-      "instruction": "You have arrived at your destination: Room 214 - Radiology Lab.",
-      "turn_type": "ARRIVE",
-      "ble_command": "S",
-      "distance_meters": 0.0,
-      "floor": 2,
-      "landmark_hint": "Room 214 - Radiology Lab"
-    }
   ]
 }
 ```
 
 ---
 
-## 5. Engineering Principles & Standards
+## Live Deployment & Demo
 
-- **Zero-Blocking Architecture**: ESP32-C3 firmware enforces zero `delay()` calls during runtime, relying purely on non-blocking `millis()` delta counters to maintain continuous BLE communication and 20 Hz ToF obstacle polling.
-- **Fail-Safe Transistor Actuation**: NPN switching isolates the ESP32-C3 MCU from vibration motor surge currents and back-EMF spikes.
-- **Inclusive Design**: Screen layouts feature large touch targets ($\ge 48\text{dp}$), high contrast colors conforming to WCAG 2.1 AAA, and voice prompts for vision impairments.
+- **Backend API (Render):** `https://navia-ritk.onrender.com/health` (Interactive Swagger docs at `/docs`)
+- **Android APK:** Built automatically via GitHub Actions (`.github/workflows/build-apk.yml`)
+- *Screenshots and physical wearable demo videos will be added as Phase 3 hardware integration completes.*
+
+---
+
+## Current Project Status
+
+- **Backend routing API & test suite:** Implemented, verified with `pytest` (8/8 tests passing), containerized, and deployed on Render.
+- **Flutter mobile application:** Implemented with OCR sign recognition, TTS voice guidance, BLE GATT communication, offline fallback, and GitHub Releases OTA update checking.
+- **ESP32-C3 haptic wearable:** Firmware implemented (`firmware/src/main.cpp`); physical hardware assembly, enclosure prototyping, and hospital-environment field testing are currently in progress under **Vishwakarma Award Phase 3 (IIT Indore)**.
+
+---
+
+## Future Improvements
+
+- Add **A\*** heuristic pathfinding support alongside Dijkstra for large multi-building floor plans.
+- Support multiple building maps loaded dynamically from persistent storage or an admin map editor.
+- Replace the BLE disconnect `delay(500)` in `firmware/src/main.cpp` with a non-blocking state timer.
+- Add backend `pytest` execution to GitHub Actions CI.
+- Conduct real-world hospital corridor trials with visually impaired testers and refine haptic pulse patterns.
+
+---
+
+## Contributing
+
+Contributions and feedback are welcome. Open an issue to discuss bugs, accessibility improvements, or new building map formats before submitting a pull request. Run `python -m pytest` inside `backend/` before opening a PR.
+
+---
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
