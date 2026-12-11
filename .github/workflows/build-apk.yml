@@ -11,6 +11,7 @@ jobs:
   build-apk:
     name: Build Android APK
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -31,6 +32,10 @@ jobs:
       - name: Install dependencies
         working-directory: mobile
         run: flutter pub get
+
+      - name: Static analysis
+        working-directory: mobile
+        run: flutter analyze --no-fatal-infos
 
       - name: Build Release APK
         working-directory: mobile
