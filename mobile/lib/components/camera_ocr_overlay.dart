@@ -90,7 +90,7 @@ class CameraOcrOverlay extends StatelessWidget {
         // Recognized OCR Sign Anchor Notification Badge
         if (recognizedSign != null && recognizedSign!.isNotEmpty)
           Positioned(
-            top: 20,
+            top: MediaQuery.of(context).padding.top + 115,
             left: 20,
             right: 20,
             child: Center(

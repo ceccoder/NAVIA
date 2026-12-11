@@ -33,6 +33,7 @@ mobile/.packages
 mobile/build/
 mobile/.pub-cache/
 mobile/.pub/
+mobile/android/.gradle/
 
 # PlatformIO
 firmware/.pio/

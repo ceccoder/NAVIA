@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:http/http.dart' as http;
-import '../models/navigation_models.dart';
+import '../../models/navigation_models.dart';
 
 /// Service managing communication with the NAVIA FastAPI graph routing server.
 class ApiService {
@@ -111,10 +111,10 @@ class ApiService {
           fromNode: 'L1_LOBBY',
           toNode: viaElevator ? 'L1_ELEVATOR' : 'L1_STAIRS',
           instruction: viaElevator
-              ? 'Turn left and walk 16 meters towards Elevator Bank.'
-              : 'Turn right and walk 16 meters towards the North Stairwell.',
-          turnType: viaElevator ? 'LEFT' : 'RIGHT',
-          bleCommand: viaElevator ? 'L' : 'R',
+              ? 'Turn right and walk 16 meters towards Elevator Bank.'
+              : 'Turn left and walk 16 meters towards the North Stairwell.',
+          turnType: viaElevator ? 'RIGHT' : 'LEFT',
+          bleCommand: viaElevator ? 'R' : 'L',
           distanceMeters: 16.0,
           floor: 1,
           landmarkHint: viaElevator ? 'Elevator Bank Level 1' : 'North Stairwell Level 1',
@@ -145,23 +145,23 @@ class ApiService {
           stepIndex: 4,
           fromNode: 'L2_LOBBY',
           toNode: 'L2_ROOM_214',
-          instruction: 'Turn right and walk 18 meters. Room 214 is on your right.',
+          instruction: 'Turn right and walk 18 meters towards ${request.destinationLabel}.',
           turnType: 'RIGHT',
           bleCommand: 'R',
           distanceMeters: 18.0,
           floor: 2,
-          landmarkHint: 'Room 214 - Radiology Lab',
+          landmarkHint: request.destinationLabel,
         ),
         NavigationStep(
           stepIndex: 5,
           fromNode: 'L2_ROOM_214',
           toNode: 'L2_ROOM_214',
-          instruction: 'You have arrived at your destination: Room 214.',
+          instruction: 'You have arrived at your destination: ${request.destinationLabel}.',
           turnType: 'ARRIVE',
-          bleCommand: 'S',
+          bleCommand: 'A',
           distanceMeters: 0.0,
           floor: 2,
-          landmarkHint: 'Room 214',
+          landmarkHint: request.destinationLabel,
         ),
       ],
     );

@@ -11,7 +11,7 @@ dependencies:
   flutter:
     sdk: flutter
 
-  # BLE communication with ESP32-C3 wearable (pinned to rock-solid stable release)
+  # BLE communication with ESP32-WROOM-32 wearable (pinned to rock-solid stable release)
   flutter_blue_plus: 1.31.14
 
   # Computer Vision & OCR sign recognition
@@ -20,6 +20,9 @@ dependencies:
 
   # Voice guidance (pinned to stable version to prevent breaking changes in 4.2.x)
   flutter_tts: 3.8.5
+
+  # Voice command recognition (AGP 8+ compatible)
+  speech_to_text: ^7.0.0
 
   # Backend REST communication
   http: ^1.2.2

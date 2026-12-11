@@ -1,6 +1,7 @@
 """Graph engine for indoor navigation routing and accessibility path calculation."""
 import json
 import math
+import os
 from pathlib import Path
 from typing import Dict, Any, List, Optional, Tuple
 import networkx as nx
@@ -13,7 +14,6 @@ class IndoorGraphEngine:
 
     def __init__(self, data_path: Optional[str] = None):
         if data_path is None:
-            import os
             env_path = os.getenv("BUILDING_DATA_PATH")
             if env_path:
                 self.data_path = env_path
@@ -50,13 +50,13 @@ class IndoorGraphEngine:
             nid = node["id"]
             self.nodes_dict[nid] = node
 
-            # Direct mapping
+            # Direct mapping (node IDs and labels always take precedence)
             self.alias_map[nid.lower()] = nid
-            self.alias_map[node["label"].lower()] = nid
+            self.alias_map.setdefault(node["label"].lower(), nid)
 
-            # Alternative sign matches (OCR keywords)
+            # Alternative sign matches (OCR keywords; preserve first registration on collision)
             for sign in node.get("signs", []):
-                self.alias_map[sign.strip().lower()] = nid
+                self.alias_map.setdefault(sign.strip().lower(), nid)
 
             self.base_graph.add_node(
                 nid,

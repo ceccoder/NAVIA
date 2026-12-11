@@ -35,7 +35,7 @@ jobs:
       - name: Build Release APK
         working-directory: mobile
         run: |
-          flutter build apk --release --dart-define=NAVIA_API_URL=${{ secrets.NAVIA_PROD_API_URL || 'https://navia-backend.onrender.com' }}
+          flutter build apk --release --dart-define=NAVIA_API_URL=${{ secrets.NAVIA_PROD_API_URL || 'https://navia-ritk.onrender.com' }}
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4

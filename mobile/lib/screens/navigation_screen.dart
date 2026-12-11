@@ -1,21 +1,23 @@
 import 'dart:async';
 import 'package:camera/camera.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 import 'package:permission_handler/permission_handler.dart';
 
+import '../components/camera_ocr_overlay.dart';
+import '../components/direction_hud.dart';
+import '../config/hardware_config.dart';
 import '../models/navigation_models.dart';
-import '../services/api_service.dart';
-import '../services/ble_service.dart';
+import '../services/ble/ble_service.dart';
+import '../services/navigation/api_service.dart';
+import '../services/navigation/navigation_cue_dispatcher.dart';
 import '../services/tts_service.dart';
 import '../services/update_service.dart';
-import '../widgets/camera_ocr_overlay.dart';
-import '../widgets/direction_hud.dart';
+import '../services/voice_command_service.dart';
 import 'ble_setup_screen.dart';
 
 /// Next-Generation Accessible Indoor Navigation Screen
-/// Integrates Camera OCR, TTS Guidance, BLE Wearable Haptics, and In-App Updates.
+/// Integrates Camera OCR, TTS Guidance, Two-Way BLE Wearable Haptics, and In-App Updates.
 class NavigationScreen extends StatefulWidget {
   const NavigationScreen({super.key});
 
@@ -26,11 +28,15 @@ class NavigationScreen extends StatefulWidget {
 class _NavigationScreenState extends State<NavigationScreen> with WidgetsBindingObserver {
   // Hardware & sensor services
   final BleService _ble = BleService();
+  late final NavigationCueDispatcher _cueDispatcher =
+      NavigationCueDispatcher(bleService: _ble);
   final TtsService _tts = TtsService();
+  final VoiceCommandService _voice = VoiceCommandService();
 
   // Camera & ML Kit OCR
   CameraController? _cameraController;
-  final TextRecognizer _textRecognizer = TextRecognizer(script: TextRecognitionScript.latin);
+  final TextRecognizer _textRecognizer =
+      TextRecognizer(script: TextRecognitionScript.latin);
   bool _isCameraReady = false;
   bool _isProcessingOcrFrame = false;
   DateTime _lastOcrScanTime = DateTime.now();
@@ -38,6 +44,7 @@ class _NavigationScreenState extends State<NavigationScreen> with WidgetsBinding
 
   // Navigation State
   RouteResponse? _activeRoute;
+  String _activeRouteKey = '';
   int _currentStepIndex = 0;
   bool _isLoadingRoute = false;
   String _selectedDestination = 'Room 214';
@@ -47,7 +54,7 @@ class _NavigationScreenState extends State<NavigationScreen> with WidgetsBinding
   bool _isServerOnline = false;
 
   // Subscriptions
-  StreamSubscription<String>? _hazardSubscription;
+  StreamSubscription<ObstacleAlert>? _obstacleSubscription;
 
   @override
   void initState() {
@@ -82,12 +89,15 @@ class _NavigationScreenState extends State<NavigationScreen> with WidgetsBinding
     // 2. Initialize Camera and ML Kit OCR Pipeline
     await _initializeCamera();
 
-    // 3. Listen for wearable proximity alerts (VL53L0X ToF obstacle < 70cm)
-    _hazardSubscription = _ble.onHazardAlert.listen((alertMessage) {
-      _tts.speakUrgent('Hazard alert! Obstacle detected within 70 centimeters. Stop!');
+    // 3. Subscribe to ESP32-WROOM-32 HC-SR04 ultrasonic alerts (< 80 cm)
+    _obstacleSubscription = _ble.onObstacleAlert.listen((alert) {
+      _tts.speakUrgent('Obstacle ahead, ${alert.distanceCm} centimeters');
     });
 
-    // 4. Auto-calculate initial route
+    // 4. Silently reconnect to NAVIA-Wearable if permissions were already granted
+    unawaited(_ble.startBackgroundAutoReconnect());
+
+    // 5. Auto-calculate initial route
     _fetchRoute();
   }
 
@@ -117,7 +127,6 @@ class _NavigationScreenState extends State<NavigationScreen> with WidgetsBinding
         return;
       }
 
-      // Select back-facing camera for scanning hallway signage
       final backCamera = cameras.firstWhere(
         (c) => c.lensDirection == CameraLensDirection.back,
         orElse: () => cameras.first,
@@ -137,7 +146,6 @@ class _NavigationScreenState extends State<NavigationScreen> with WidgetsBinding
         _isCameraReady = true;
       });
 
-      // Stream frames to Google ML Kit OCR
       _cameraController!.startImageStream(_processCameraFrameForOcr);
     } catch (e) {
       debugPrint('[CAMERA] Initialization error: $e');
@@ -210,7 +218,7 @@ class _NavigationScreenState extends State<NavigationScreen> with WidgetsBinding
 
     final camera = _cameraController!.description;
     final sensorOrientation = camera.sensorOrientation;
-    InputImageRotation? rotation = InputImageRotationValue.fromRawValue(sensorOrientation);
+    final rotation = InputImageRotationValue.fromRawValue(sensorOrientation);
     if (rotation == null) return null;
 
     final format = InputImageFormatValue.fromRawValue(image.format.raw);
@@ -250,8 +258,13 @@ class _NavigationScreenState extends State<NavigationScreen> with WidgetsBinding
       final route = await ApiService.calculateRoute(request);
 
       if (mounted) {
+        _cueDispatcher.reset();
+        final routeKey =
+            '${route.startNodeId}->${route.destinationNodeId}:${_isWheelchairUser ? 'wc' : 'std'}:${DateTime.now().millisecondsSinceEpoch}';
+
         setState(() {
           _activeRoute = route;
+          _activeRouteKey = routeKey;
           _currentStepIndex = 0;
           _isLoadingRoute = false;
         });
@@ -259,7 +272,7 @@ class _NavigationScreenState extends State<NavigationScreen> with WidgetsBinding
         if (route.steps.isNotEmpty) {
           final firstStep = route.steps[0];
           _tts.speak(firstStep.instruction);
-          _ble.sendCommand(firstStep.bleCommand);
+          unawaited(_cueDispatcher.dispatchStep(firstStep, routeKey: routeKey));
         }
       }
     } catch (e) {
@@ -286,7 +299,7 @@ class _NavigationScreenState extends State<NavigationScreen> with WidgetsBinding
 
     final currentStep = _activeRoute!.steps[_currentStepIndex];
     _tts.speak(currentStep.instruction);
-    _ble.sendCommand(currentStep.bleCommand);
+    unawaited(_cueDispatcher.dispatchStep(currentStep, routeKey: _activeRouteKey));
   }
 
   void _previousStep() {
@@ -298,14 +311,131 @@ class _NavigationScreenState extends State<NavigationScreen> with WidgetsBinding
 
     final currentStep = _activeRoute!.steps[_currentStepIndex];
     _tts.speak(currentStep.instruction);
-    _ble.sendCommand(currentStep.bleCommand);
+    unawaited(_cueDispatcher.dispatchStep(currentStep, routeKey: _activeRouteKey));
   }
 
   void _repeatAudio() {
     if (_activeRoute == null || _currentStepIndex >= _activeRoute!.steps.length) return;
     final currentStep = _activeRoute!.steps[_currentStepIndex];
     _tts.speak(currentStep.instruction);
-    _ble.sendCommand(currentStep.bleCommand);
+    unawaited(
+      _cueDispatcher.dispatchStep(currentStep, routeKey: _activeRouteKey, force: true),
+    );
+  }
+
+  Future<void> _handleManualTestCommand(WearableCommand command) async {
+    final result = await _ble.sendNavCommand(
+      command,
+      bypassSafetyOverride: command == WearableCommand.stop,
+    );
+    if (!mounted) return;
+
+    if (result == CommandSendResult.notConnected) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Wearable disconnected. Tap Scan & Connect to pair.'),
+          backgroundColor: Color(0xFFDC2626),
+          duration: Duration(seconds: 2),
+        ),
+      );
+    } else if (result == CommandSendResult.suppressedBySafety) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Paused: obstacle within 80 cm overrides navigation cues.'),
+          backgroundColor: Color(0xFFD97706),
+          duration: Duration(seconds: 2),
+        ),
+      );
+    }
+  }
+
+  void _openBleSetup() {
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => const BleSetupScreen()),
+    );
+  }
+
+  Future<void> _toggleVoiceCommand() async {
+    if (_voice.isListening) {
+      await _voice.stopListening();
+      return;
+    }
+
+    // Stop TTS so the microphone doesn't capture spoken prompts
+    await _tts.stop();
+    final started = await _voice.startListening(
+      onFinalTranscript: _handleVoiceTranscript,
+    );
+
+    if (!started && mounted) {
+      _tts.speak('Microphone unavailable. Please enable microphone permission.');
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Microphone permission required for voice commands.'),
+          backgroundColor: Color(0xFFDC2626),
+        ),
+      );
+    }
+  }
+
+  void _handleVoiceTranscript(String transcript) {
+    if (!mounted) return;
+    final cmd = VoiceCommandService.parseCommand(transcript, _availableNodes);
+
+    switch (cmd.action) {
+      case VoiceCommandAction.navigate:
+        final dest = cmd.destination;
+        if (dest != null && dest.isNotEmpty) {
+          setState(() {
+            _selectedDestination = dest;
+          });
+          _tts.speak('Navigating to $dest.');
+          _fetchRoute();
+        }
+        break;
+      case VoiceCommandAction.nextStep:
+        _nextStep();
+        break;
+      case VoiceCommandAction.previousStep:
+        _previousStep();
+        break;
+      case VoiceCommandAction.repeat:
+        _repeatAudio();
+        break;
+      case VoiceCommandAction.wheelchairOn:
+        if (!_isWheelchairUser) {
+          setState(() => _isWheelchairUser = true);
+          _tts.speak('Wheelchair mode enabled. Avoiding stairs.');
+          _fetchRoute();
+        } else {
+          _tts.speak('Wheelchair mode is already on.');
+        }
+        break;
+      case VoiceCommandAction.wheelchairOff:
+        if (_isWheelchairUser) {
+          setState(() => _isWheelchairUser = false);
+          _tts.speak('Wheelchair mode disabled.');
+          _fetchRoute();
+        } else {
+          _tts.speak('Wheelchair mode is already off.');
+        }
+        break;
+      case VoiceCommandAction.stop:
+        _tts.stop();
+        unawaited(
+          _ble.sendNavCommand(WearableCommand.stop, bypassSafetyOverride: true),
+        );
+        break;
+      case VoiceCommandAction.unknown:
+        _tts.speak('Command not recognized: $transcript. Say navigate to a room name.');
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Unrecognized voice command: "$transcript"'),
+            backgroundColor: const Color(0xFF334155),
+          ),
+        );
+        break;
+    }
   }
 
   void _showServerConfigDialog() {
@@ -322,7 +452,10 @@ class _NavigationScreenState extends State<NavigationScreen> with WidgetsBinding
           children: [
             Icon(Icons.cloud_sync_rounded, color: Color(0xFF38BDF8)),
             SizedBox(width: 10),
-            Text('Server Connection', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
+            Text(
+              'Server Connection',
+              style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+            ),
           ],
         ),
         content: Column(
@@ -339,7 +472,10 @@ class _NavigationScreenState extends State<NavigationScreen> with WidgetsBinding
                 fillColor: const Color(0xFF0F172A),
                 hintText: 'https://navia-ritk.onrender.com',
                 hintStyle: const TextStyle(color: Color(0xFF475569)),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide.none,
+                ),
                 contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               ),
             ),
@@ -390,11 +526,32 @@ class _NavigationScreenState extends State<NavigationScreen> with WidgetsBinding
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final controller = _cameraController;
+    if (state == AppLifecycleState.inactive || state == AppLifecycleState.paused) {
+      if (controller != null && controller.value.isInitialized) {
+        _cameraController = null;
+        if (mounted) {
+          setState(() {
+            _isCameraReady = false;
+          });
+        }
+        controller.dispose();
+      }
+    } else if (state == AppLifecycleState.resumed) {
+      if (_cameraController == null) {
+        _initializeCamera();
+      }
+    }
+  }
+
+  @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _cameraController?.dispose();
     _textRecognizer.close();
-    _hazardSubscription?.cancel();
+    _obstacleSubscription?.cancel();
+    _voice.stopListening();
     _tts.stop();
     super.dispose();
   }
@@ -442,7 +599,11 @@ class _NavigationScreenState extends State<NavigationScreen> with WidgetsBinding
                           shape: BoxShape.circle,
                           border: Border.all(color: const Color(0xFF38BDF8).withOpacity(0.3)),
                         ),
-                        child: const Icon(Icons.center_focus_strong_rounded, color: Color(0xFF38BDF8), size: 40),
+                        child: const Icon(
+                          Icons.center_focus_strong_rounded,
+                          color: Color(0xFF38BDF8),
+                          size: 40,
+                        ),
                       ),
                       const SizedBox(height: 16),
                       const Text(
@@ -480,14 +641,17 @@ class _NavigationScreenState extends State<NavigationScreen> with WidgetsBinding
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(color: const Color(0xFF334155), width: 1.2),
                 boxShadow: [
-                  BoxShadow(color: Colors.black.withOpacity(0.4), blurRadius: 16, offset: const Offset(0, 6)),
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.4),
+                    blurRadius: 16,
+                    offset: const Offset(0, 6),
+                  ),
                 ],
               ),
               child: Column(
                 children: [
                   Row(
                     children: [
-                      // Destination Icon
                       Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
@@ -502,10 +666,16 @@ class _NavigationScreenState extends State<NavigationScreen> with WidgetsBinding
                       Expanded(
                         child: DropdownButtonHideUnderline(
                           child: DropdownButton<String>(
-                            value: destinationList.contains(_selectedDestination) ? _selectedDestination : destinationList.first,
+                            value: destinationList.contains(_selectedDestination)
+                                ? _selectedDestination
+                                : destinationList.first,
                             dropdownColor: const Color(0xFF1E293B),
                             icon: const Icon(Icons.arrow_drop_down_rounded, color: Color(0xFF38BDF8)),
-                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 15,
+                            ),
                             isDense: true,
                             items: destinationList.map((room) {
                               return DropdownMenuItem<String>(
@@ -526,49 +696,74 @@ class _NavigationScreenState extends State<NavigationScreen> with WidgetsBinding
                       ),
 
                       // Wheelchair Mode Toggle
-                      IconButton(
-                        icon: Icon(
-                          Icons.accessible_forward_rounded,
-                          color: _isWheelchairUser ? const Color(0xFF10B981) : const Color(0xFF64748B),
-                          size: 24,
+                      Semantics(
+                        button: true,
+                        toggled: _isWheelchairUser,
+                        label: 'Wheelchair mode, avoid stairs',
+                        child: IconButton(
+                          icon: Icon(
+                            Icons.accessible_forward_rounded,
+                            color: _isWheelchairUser
+                                ? const Color(0xFF10B981)
+                                : const Color(0xFF64748B),
+                            size: 24,
+                          ),
+                          tooltip: 'Wheelchair / Avoid Stairs',
+                          onPressed: () {
+                            setState(() {
+                              _isWheelchairUser = !_isWheelchairUser;
+                            });
+                            _tts.speak(
+                              _isWheelchairUser
+                                  ? 'Wheelchair mode: Avoiding stairs.'
+                                  : 'Wheelchair mode off.',
+                            );
+                            _fetchRoute();
+                          },
                         ),
-                        tooltip: 'Wheelchair / Avoid Stairs',
-                        onPressed: () {
-                          setState(() {
-                            _isWheelchairUser = !_isWheelchairUser;
-                          });
-                          _tts.speak(_isWheelchairUser ? 'Wheelchair mode: Avoiding stairs.' : 'Wheelchair mode off.');
-                          _fetchRoute();
-                        },
                       ),
 
                       // Server Connection Setup Modal
                       IconButton(
                         icon: Icon(
                           _isServerOnline ? Icons.cloud_done_rounded : Icons.cloud_off_rounded,
-                          color: _isServerOnline ? const Color(0xFF38BDF8) : const Color(0xFFF43F5E),
+                          color: _isServerOnline
+                              ? const Color(0xFF38BDF8)
+                              : const Color(0xFFF43F5E),
                           size: 22,
                         ),
                         tooltip: 'Server Connection',
                         onPressed: _showServerConfigDialog,
                       ),
 
-                      // Wearable BLE Pairing
-                      ValueListenableBuilder<bool>(
-                        valueListenable: _ble.isConnectedNotifier,
-                        builder: (context, connected, _) {
-                          return IconButton(
-                            icon: Icon(
-                              connected ? Icons.bluetooth_connected_rounded : Icons.bluetooth_disabled_rounded,
-                              color: connected ? const Color(0xFF10B981) : const Color(0xFFF43F5E),
-                              size: 22,
+                      // Wearable BLE Setup
+                      ValueListenableBuilder<BleConnectionStatus>(
+                        valueListenable: _ble.statusNotifier,
+                        builder: (context, bleStatus, _) {
+                          final isConnected = bleStatus == BleConnectionStatus.connected;
+                          final isBusy = bleStatus == BleConnectionStatus.scanning ||
+                              bleStatus == BleConnectionStatus.connecting;
+
+                          return Semantics(
+                            button: true,
+                            label: 'Open wearable Bluetooth setup',
+                            child: IconButton(
+                              icon: Icon(
+                                isConnected
+                                    ? Icons.bluetooth_connected_rounded
+                                    : isBusy
+                                        ? Icons.bluetooth_searching_rounded
+                                        : Icons.bluetooth_disabled_rounded,
+                                color: isConnected
+                                    ? const Color(0xFF10B981)
+                                    : isBusy
+                                        ? const Color(0xFFFBBF24)
+                                        : const Color(0xFFF43F5E),
+                                size: 22,
+                              ),
+                              tooltip: 'BLE Wearable Setup',
+                              onPressed: _openBleSetup,
                             ),
-                            tooltip: 'BLE Wearable Setup',
-                            onPressed: () {
-                              Navigator.of(context).push(
-                                MaterialPageRoute(builder: (_) => const BleSetupScreen()),
-                              );
-                            },
                           );
                         },
                       ),
@@ -587,14 +782,18 @@ class _NavigationScreenState extends State<NavigationScreen> with WidgetsBinding
                             height: 8,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: _isServerOnline ? const Color(0xFF10B981) : const Color(0xFFF59E0B),
+                              color: _isServerOnline
+                                  ? const Color(0xFF10B981)
+                                  : const Color(0xFFF59E0B),
                             ),
                           ),
                           const SizedBox(width: 6),
                           Text(
                             _isServerOnline ? 'Cloud Backend (Live)' : 'Offline Local Fallback',
                             style: TextStyle(
-                              color: _isServerOnline ? const Color(0xFF10B981) : const Color(0xFFF59E0B),
+                              color: _isServerOnline
+                                  ? const Color(0xFF10B981)
+                                  : const Color(0xFFF59E0B),
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
                             ),
@@ -620,7 +819,14 @@ class _NavigationScreenState extends State<NavigationScreen> with WidgetsBinding
                           children: [
                             Icon(Icons.system_update_rounded, size: 13, color: Color(0xFF38BDF8)),
                             SizedBox(width: 4),
-                            Text('Check Updates', style: TextStyle(color: Color(0xFF38BDF8), fontSize: 11, fontWeight: FontWeight.bold)),
+                            Text(
+                              'Check Updates',
+                              style: TextStyle(
+                                color: Color(0xFF38BDF8),
+                                fontSize: 11,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                           ],
                         ),
                       ),
@@ -631,34 +837,40 @@ class _NavigationScreenState extends State<NavigationScreen> with WidgetsBinding
             ),
           ),
 
-          // Bottom Turn Direction HUD
+          // Bottom Turn Direction HUD + Collapsible Hardware Verification Panel
           Positioned(
-            bottom: 16,
+            bottom: 12,
             left: 0,
             right: 0,
-            child: ValueListenableBuilder<String?>(
-              valueListenable: _ble.obstacleWarningNotifier,
-              builder: (context, warning, _) {
-                return ValueListenableBuilder<bool>(
-                  valueListenable: _ble.isConnectedNotifier,
-                  builder: (context, connected, _) {
-                    return ValueListenableBuilder<String>(
-                      valueListenable: _ble.lastCommandSentNotifier,
-                      builder: (context, lastCmd, _) {
-                        return DirectionHud(
-                          currentStep: step,
-                          currentStepIndex: _currentStepIndex,
-                          totalSteps: _activeRoute?.steps.length ?? 0,
-                          obstacleWarning: warning,
-                          isBleConnected: connected,
-                          lastBleCommand: lastCmd,
-                          onNextStep: _nextStep,
-                          onPreviousStep: _previousStep,
-                          onRepeatAudio: _repeatAudio,
-                        );
-                      },
-                    );
-                  },
+            child: AnimatedBuilder(
+              animation: Listenable.merge([
+                _ble.activeObstacleAlertNotifier,
+                _ble.lastObstacleAlertNotifier,
+                _ble.statusNotifier,
+                _ble.connectedDeviceNameNotifier,
+                _ble.lastCommandTelemetryNotifier,
+                _voice.isListeningNotifier,
+                _voice.transcriptNotifier,
+              ]),
+              builder: (context, _) {
+                return DirectionHud(
+                  currentStep: step,
+                  currentStepIndex: _currentStepIndex,
+                  totalSteps: _activeRoute?.steps.length ?? 0,
+                  activeObstacleAlert: _ble.activeObstacleAlertNotifier.value,
+                  lastObstacleAlert: _ble.lastObstacleAlertNotifier.value,
+                  bleStatus: _ble.statusNotifier.value,
+                  connectedDeviceName: _ble.connectedDeviceNameNotifier.value,
+                  lastCommandTelemetry: _ble.lastCommandTelemetryNotifier.value,
+                  onNextStep: _nextStep,
+                  onPreviousStep: _previousStep,
+                  onRepeatAudio: _repeatAudio,
+                  isListeningVoice: _voice.isListeningNotifier.value,
+                  voiceTranscript: _voice.transcriptNotifier.value,
+                  onToggleVoiceCommand: _toggleVoiceCommand,
+                  onQuickScanConnect: _ble.scanAndConnect,
+                  onOpenBleSetup: _openBleSetup,
+                  onSendTestCommand: _handleManualTestCommand,
                 );
               },
             ),

@@ -59,7 +59,7 @@ class NavigationStep {
   final String toNode;
   final String instruction;
   final String turnType; // STRAIGHT, LEFT, RIGHT, ELEVATOR_UP, ELEVATOR_DOWN, STAIRS_UP, STAIRS_DOWN, ARRIVE
-  final String bleCommand; // 'L', 'R', 'S', 'F'
+  final String bleCommand; // 'L', 'R', 'A', 'S', 'F'
   final double distanceMeters;
   final int floor;
   final String? landmarkHint;

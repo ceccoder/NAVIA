@@ -2,7 +2,10 @@
   "building_id": "campus_med_center",
   "name": "St. Jude Campus Medical & Research Center",
   "version": "1.0.0",
-  "floors": [1, 2],
+  "floors": [
+    1,
+    2
+  ],
   "nodes": [
     {
       "id": "L1_ENTRANCE",
@@ -11,7 +14,11 @@
       "x": 0.0,
       "y": 0.0,
       "type": "entrance",
-      "signs": ["MAIN ENTRANCE", "ENTRANCE", "LOBBY ENTRY"]
+      "signs": [
+        "MAIN ENTRANCE",
+        "ENTRANCE",
+        "LOBBY ENTRY"
+      ]
     },
     {
       "id": "L1_LOBBY",
@@ -20,7 +27,12 @@
       "x": 10.0,
       "y": 0.0,
       "type": "lobby",
-      "signs": ["INFO DESK", "RECEPTION", "LOBBY", "INFORMATION"]
+      "signs": [
+        "INFO DESK",
+        "RECEPTION",
+        "LOBBY",
+        "INFORMATION"
+      ]
     },
     {
       "id": "L1_RESTROOM",
@@ -29,7 +41,12 @@
       "x": 10.0,
       "y": -8.0,
       "type": "restroom",
-      "signs": ["RESTROOM", "TOILET", "ACCESSIBLE RESTROOM", "WC"]
+      "signs": [
+        "RESTROOM",
+        "TOILET",
+        "ACCESSIBLE RESTROOM",
+        "WC"
+      ]
     },
     {
       "id": "L1_CORR_E",
@@ -38,7 +55,11 @@
       "x": 20.0,
       "y": 0.0,
       "type": "corridor",
-      "signs": ["EAST WING", "ROOMS 101-102", "CLINIC CORRIDOR"]
+      "signs": [
+        "EAST WING",
+        "ROOMS 101-102",
+        "CLINIC CORRIDOR"
+      ]
     },
     {
       "id": "L1_ROOM_101",
@@ -47,7 +68,12 @@
       "x": 20.0,
       "y": 8.0,
       "type": "room",
-      "signs": ["ROOM 101", "101", "PATIENT REGISTRATION", "REGISTRATION"]
+      "signs": [
+        "ROOM 101",
+        "101",
+        "PATIENT REGISTRATION",
+        "REGISTRATION"
+      ]
     },
     {
       "id": "L1_ROOM_102",
@@ -56,7 +82,12 @@
       "x": 20.0,
       "y": -8.0,
       "type": "room",
-      "signs": ["ROOM 102", "102", "PHARMACY", "DISPENSARY"]
+      "signs": [
+        "ROOM 102",
+        "102",
+        "PHARMACY",
+        "DISPENSARY"
+      ]
     },
     {
       "id": "L1_ELEVATOR",
@@ -65,7 +96,12 @@
       "x": 10.0,
       "y": -16.0,
       "type": "elevator",
-      "signs": ["ELEVATOR", "LIFT", "ELEVATOR 1", "ACCESSIBLE LIFT"]
+      "signs": [
+        "ELEVATOR",
+        "LIFT",
+        "ELEVATOR 1",
+        "ACCESSIBLE LIFT"
+      ]
     },
     {
       "id": "L1_STAIRS",
@@ -74,7 +110,12 @@
       "x": 10.0,
       "y": 16.0,
       "type": "stairs",
-      "signs": ["STAIRS", "STAIRWELL", "STAIRS LEVEL 1", "EMERGENCY STAIRS"]
+      "signs": [
+        "STAIRS",
+        "STAIRWELL",
+        "STAIRS LEVEL 1",
+        "EMERGENCY STAIRS"
+      ]
     },
     {
       "id": "L2_ELEVATOR",
@@ -83,7 +124,12 @@
       "x": 10.0,
       "y": -16.0,
       "type": "elevator",
-      "signs": ["ELEVATOR", "LIFT", "ELEVATOR 2", "LOBBY LIFT"]
+      "signs": [
+        "ELEVATOR 2",
+        "LIFT 2",
+        "LOBBY LIFT",
+        "FLOOR 2 ELEVATOR"
+      ]
     },
     {
       "id": "L2_STAIRS",
@@ -92,7 +138,11 @@
       "x": 10.0,
       "y": 16.0,
       "type": "stairs",
-      "signs": ["STAIRS", "STAIRWELL", "STAIRS LEVEL 2"]
+      "signs": [
+        "STAIRS LEVEL 2",
+        "STAIRS 2",
+        "STAIRWELL 2"
+      ]
     },
     {
       "id": "L2_LOBBY",
@@ -101,7 +151,11 @@
       "x": 10.0,
       "y": 0.0,
       "type": "lobby",
-      "signs": ["LEVEL 2 CENTRAL", "UPPER ATRIUM", "LEVEL 2"]
+      "signs": [
+        "LEVEL 2 CENTRAL",
+        "UPPER ATRIUM",
+        "LEVEL 2"
+      ]
     },
     {
       "id": "L2_CORR_E",
@@ -110,7 +164,10 @@
       "x": 20.0,
       "y": 0.0,
       "type": "corridor",
-      "signs": ["RADIOLOGY WING", "ROOMS 214-215"]
+      "signs": [
+        "RADIOLOGY WING",
+        "ROOMS 214-215"
+      ]
     },
     {
       "id": "L2_ROOM_214",
@@ -119,7 +176,12 @@
       "x": 20.0,
       "y": 8.0,
       "type": "room",
-      "signs": ["ROOM 214", "214", "RADIOLOGY", "X-RAY & MRI"]
+      "signs": [
+        "ROOM 214",
+        "214",
+        "RADIOLOGY",
+        "X-RAY & MRI"
+      ]
     },
     {
       "id": "L2_ROOM_215",
@@ -128,7 +190,12 @@
       "x": 30.0,
       "y": 8.0,
       "type": "room",
-      "signs": ["ROOM 215", "215", "STAFF ONLY", "DOCTORS LOUNGE"]
+      "signs": [
+        "ROOM 215",
+        "215",
+        "STAFF ONLY",
+        "DOCTORS LOUNGE"
+      ]
     },
     {
       "id": "L2_ROOM_201",
@@ -137,7 +204,12 @@
       "x": 10.0,
       "y": 25.0,
       "type": "room",
-      "signs": ["ROOM 201", "201", "CARDIOLOGY", "HEART CLINIC"]
+      "signs": [
+        "ROOM 201",
+        "201",
+        "CARDIOLOGY",
+        "HEART CLINIC"
+      ]
     }
   ],
   "edges": [

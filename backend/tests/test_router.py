@@ -171,3 +171,48 @@ def test_same_start_and_destination():
     assert len(data["steps"]) == 1
     assert data["steps"][0]["turn_type"] == "ARRIVE"
     assert data["steps"][0]["ble_command"] == "S"
+
+
+def test_floor_specific_elevator_sign_resolution():
+    """Verify Level 1 and Level 2 elevator signs resolve to their respective floors."""
+    resp_l1 = client.post("/api/v1/route", json={
+        "building_id": "campus_med_center",
+        "start_node_id": "ELEVATOR 1",
+        "destination_label": "ELEVATOR 2",
+    })
+    assert resp_l1.status_code == 200
+    data = resp_l1.json()
+    assert data["start_node_id"] == "L1_ELEVATOR"
+    assert data["destination_node_id"] == "L2_ELEVATOR"
+
+
+def test_civil_department_ifc_graph():
+    """Verify routing and accessibility on the generated Civil Department IFC building graph."""
+    from pathlib import Path
+    from app.graph_engine import IndoorGraphEngine
+    from app.models import UserProfile
+
+    ifc_graph_path = Path(__file__).resolve().parent.parent / "app" / "data" / "civil_department_cec.json"
+    engine = IndoorGraphEngine(data_path=str(ifc_graph_path))
+
+    assert engine.building_id == "civil_department_cec"
+    assert engine.floors == [0, 1, 2]
+
+    # 1. Multi-floor able-bodied route from Entrance to 1st Floor Classroom C-201
+    route = engine.compute_route("MAIN ENTRANCE", "C-201", UserProfile(wheelchair_user=False))
+    assert route.start_node_id == "F0_ENTRANCE"
+    assert route.destination_node_id == "F2_CLASSROOM_NW"
+    assert any(s.turn_type == "STAIRS_UP" for s in route.steps)
+
+    # 2. Same-floor wheelchair route to Lecture Hall C-002 (1.0m door)
+    wc_profile = UserProfile(wheelchair_user=True, avoid_stairs=True, min_door_width=0.9)
+    same_floor = engine.compute_route("F0_ENTRANCE", "C-002", wc_profile)
+    assert same_floor.destination_node_id == "F0_HALL_NE"
+
+    # 3. Narrow 0.7m restroom cubicle door blocked for 0.9m wheelchair width
+    with pytest.raises(RuntimeError):
+        engine.compute_route("F0_ENTRANCE", "F0_RESTROOM_W_STALL", wc_profile)
+
+    # 4. Cross-floor wheelchair route blocked (no elevator in IFC)
+    with pytest.raises(RuntimeError):
+        engine.compute_route("F0_ENTRANCE", "C-201", wc_profile)

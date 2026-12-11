@@ -1,0 +1,1242 @@
+{
+  "building_id": "civil_department_cec",
+  "name": "CEC Civil Engineering Department",
+  "version": "1.0.0",
+  "floors": [
+    0,
+    1,
+    2
+  ],
+  "nodes": [
+    {
+      "id": "F0_CORR_W",
+      "label": "West Corridor (Lower Ground (NGL))",
+      "floor": 0,
+      "x": 2.0,
+      "y": 9.1,
+      "type": "corridor",
+      "signs": [
+        "WEST CORRIDOR F0",
+        "F0 WEST WING"
+      ]
+    },
+    {
+      "id": "F0_CORR_WC_W",
+      "label": "West Restroom Lobby (Lower Ground (NGL))",
+      "floor": 0,
+      "x": 5.1,
+      "y": 9.1,
+      "type": "corridor",
+      "signs": [
+        "WEST WASHROOM CORRIDOR F0"
+      ]
+    },
+    {
+      "id": "F0_CORR_SW",
+      "label": "South-West Corridor (Lower Ground (NGL))",
+      "floor": 0,
+      "x": 11.6,
+      "y": 9.1,
+      "type": "corridor",
+      "signs": [
+        "CORRIDOR C-003 C-004"
+      ]
+    },
+    {
+      "id": "F0_CORR_NW",
+      "label": "North-West Corridor (Lower Ground (NGL))",
+      "floor": 0,
+      "x": 18.8,
+      "y": 9.1,
+      "type": "corridor",
+      "signs": [
+        "CORRIDOR C-001"
+      ]
+    },
+    {
+      "id": "F0_CORR_CENTER",
+      "label": "Central Corridor (Lower Ground (NGL))",
+      "floor": 0,
+      "x": 25.4,
+      "y": 9.1,
+      "type": "lobby",
+      "signs": [
+        "CENTRAL CORRIDOR F0",
+        "FLOOR 0 LOBBY",
+        "CIVIL FLOOR 0"
+      ]
+    },
+    {
+      "id": "F0_CORR_SE",
+      "label": "South-East Corridor (Lower Ground (NGL))",
+      "floor": 0,
+      "x": 39.8,
+      "y": 9.1,
+      "type": "corridor",
+      "signs": [
+        "CORRIDOR C-005 C-006"
+      ]
+    },
+    {
+      "id": "F0_CORR_WC_E",
+      "label": "East Restroom Lobby (Lower Ground (NGL))",
+      "floor": 0,
+      "x": 43.9,
+      "y": 9.1,
+      "type": "corridor",
+      "signs": [
+        "EAST WASHROOM CORRIDOR F0"
+      ]
+    },
+    {
+      "id": "F0_CORR_E",
+      "label": "East Corridor (Lower Ground (NGL))",
+      "floor": 0,
+      "x": 47.0,
+      "y": 9.1,
+      "type": "corridor",
+      "signs": [
+        "EAST CORRIDOR F0",
+        "F0 EAST WING"
+      ]
+    },
+    {
+      "id": "F0_STAIRS_W",
+      "label": "West Stairwell (Lower Ground (NGL))",
+      "floor": 0,
+      "x": 0.4,
+      "y": 0.4,
+      "type": "stairs",
+      "signs": [
+        "WEST STAIRS F0",
+        "STAIRS WEST 0"
+      ]
+    },
+    {
+      "id": "F0_STAIRS_E",
+      "label": "East Stairwell (Lower Ground (NGL))",
+      "floor": 0,
+      "x": 47.0,
+      "y": 0.4,
+      "type": "stairs",
+      "signs": [
+        "EAST STAIRS F0",
+        "STAIRS EAST 0"
+      ]
+    },
+    {
+      "id": "F0_ENTRANCE",
+      "label": "Civil Department Main Entrance",
+      "floor": 0,
+      "x": 25.4,
+      "y": 2.0,
+      "type": "entrance",
+      "signs": [
+        "MAIN ENTRANCE",
+        "CIVIL DEPARTMENT",
+        "CEC CIVIL",
+        "ENTRANCE"
+      ]
+    },
+    {
+      "id": "F0_CLASSROOM_NW",
+      "label": "Room C-001 - North-West Classroom (Lower Ground (NGL))",
+      "floor": 0,
+      "x": 18.8,
+      "y": 13.5,
+      "type": "room",
+      "signs": [
+        "ROOM C-001",
+        "C-001",
+        "C001",
+        "CLASSROOM 001"
+      ]
+    },
+    {
+      "id": "F0_HALL_NE",
+      "label": "Room C-002 - North-East Lecture Hall (Lower Ground (NGL))",
+      "floor": 0,
+      "x": 32.8,
+      "y": 13.5,
+      "type": "room",
+      "signs": [
+        "ROOM C-002",
+        "C-002",
+        "C002",
+        "LECTURE HALL 002"
+      ]
+    },
+    {
+      "id": "F0_ROOM_SW1",
+      "label": "Room C-003 - South-West Room 1 (Lower Ground (NGL))",
+      "floor": 0,
+      "x": 11.0,
+      "y": 5.5,
+      "type": "room",
+      "signs": [
+        "ROOM C-003",
+        "C-003",
+        "C003"
+      ]
+    },
+    {
+      "id": "F0_ROOM_SW2",
+      "label": "Room C-004 - South-West Room 2 (Lower Ground (NGL))",
+      "floor": 0,
+      "x": 12.3,
+      "y": 5.5,
+      "type": "room",
+      "signs": [
+        "ROOM C-004",
+        "C-004",
+        "C004"
+      ]
+    },
+    {
+      "id": "F0_ROOM_SE1",
+      "label": "Room C-005 - South-East Room 1 (Lower Ground (NGL))",
+      "floor": 0,
+      "x": 39.2,
+      "y": 5.5,
+      "type": "room",
+      "signs": [
+        "ROOM C-005",
+        "C-005",
+        "C005"
+      ]
+    },
+    {
+      "id": "F0_ROOM_SE2",
+      "label": "Room C-006 - South-East Room 2 (Lower Ground (NGL))",
+      "floor": 0,
+      "x": 40.5,
+      "y": 5.5,
+      "type": "room",
+      "signs": [
+        "ROOM C-006",
+        "C-006",
+        "C006"
+      ]
+    },
+    {
+      "id": "F0_RESTROOM_W",
+      "label": "West Restroom (Lower Ground (NGL))",
+      "floor": 0,
+      "x": 5.1,
+      "y": 13.5,
+      "type": "restroom",
+      "signs": [
+        "WEST RESTROOM F0",
+        "RESTROOM WEST 0",
+        "TOILET WEST F0"
+      ]
+    },
+    {
+      "id": "F0_RESTROOM_E",
+      "label": "East Restroom (Lower Ground (NGL))",
+      "floor": 0,
+      "x": 43.9,
+      "y": 13.5,
+      "type": "restroom",
+      "signs": [
+        "EAST RESTROOM F0",
+        "RESTROOM EAST 0",
+        "TOILET EAST F0"
+      ]
+    },
+    {
+      "id": "F0_RESTROOM_W_STALL",
+      "label": "West Restroom Cubicles (Lower Ground (NGL))",
+      "floor": 0,
+      "x": 6.1,
+      "y": 15.5,
+      "type": "restroom",
+      "signs": [
+        "WEST CUBICLES F0"
+      ]
+    },
+    {
+      "id": "F0_RESTROOM_E_STALL",
+      "label": "East Restroom Cubicles (Lower Ground (NGL))",
+      "floor": 0,
+      "x": 43.9,
+      "y": 15.5,
+      "type": "restroom",
+      "signs": [
+        "EAST CUBICLES F0"
+      ]
+    },
+    {
+      "id": "F1_CORR_W",
+      "label": "West Corridor (Ground Floor)",
+      "floor": 1,
+      "x": 2.0,
+      "y": 9.1,
+      "type": "corridor",
+      "signs": [
+        "WEST CORRIDOR F1",
+        "F1 WEST WING"
+      ]
+    },
+    {
+      "id": "F1_CORR_WC_W",
+      "label": "West Restroom Lobby (Ground Floor)",
+      "floor": 1,
+      "x": 5.1,
+      "y": 9.1,
+      "type": "corridor",
+      "signs": [
+        "WEST WASHROOM CORRIDOR F1"
+      ]
+    },
+    {
+      "id": "F1_CORR_SW",
+      "label": "South-West Corridor (Ground Floor)",
+      "floor": 1,
+      "x": 11.6,
+      "y": 9.1,
+      "type": "corridor",
+      "signs": [
+        "CORRIDOR C-103 C-104"
+      ]
+    },
+    {
+      "id": "F1_CORR_NW",
+      "label": "North-West Corridor (Ground Floor)",
+      "floor": 1,
+      "x": 18.8,
+      "y": 9.1,
+      "type": "corridor",
+      "signs": [
+        "CORRIDOR C-101"
+      ]
+    },
+    {
+      "id": "F1_CORR_CENTER",
+      "label": "Central Corridor (Ground Floor)",
+      "floor": 1,
+      "x": 25.4,
+      "y": 9.1,
+      "type": "lobby",
+      "signs": [
+        "CENTRAL CORRIDOR F1",
+        "FLOOR 1 LOBBY",
+        "CIVIL FLOOR 1"
+      ]
+    },
+    {
+      "id": "F1_CORR_SE",
+      "label": "South-East Corridor (Ground Floor)",
+      "floor": 1,
+      "x": 39.8,
+      "y": 9.1,
+      "type": "corridor",
+      "signs": [
+        "CORRIDOR C-105 C-106"
+      ]
+    },
+    {
+      "id": "F1_CORR_WC_E",
+      "label": "East Restroom Lobby (Ground Floor)",
+      "floor": 1,
+      "x": 43.9,
+      "y": 9.1,
+      "type": "corridor",
+      "signs": [
+        "EAST WASHROOM CORRIDOR F1"
+      ]
+    },
+    {
+      "id": "F1_CORR_E",
+      "label": "East Corridor (Ground Floor)",
+      "floor": 1,
+      "x": 47.0,
+      "y": 9.1,
+      "type": "corridor",
+      "signs": [
+        "EAST CORRIDOR F1",
+        "F1 EAST WING"
+      ]
+    },
+    {
+      "id": "F1_STAIRS_W",
+      "label": "West Stairwell (Ground Floor)",
+      "floor": 1,
+      "x": 0.4,
+      "y": 0.4,
+      "type": "stairs",
+      "signs": [
+        "WEST STAIRS F1",
+        "STAIRS WEST 1"
+      ]
+    },
+    {
+      "id": "F1_STAIRS_E",
+      "label": "East Stairwell (Ground Floor)",
+      "floor": 1,
+      "x": 47.0,
+      "y": 0.4,
+      "type": "stairs",
+      "signs": [
+        "EAST STAIRS F1",
+        "STAIRS EAST 1"
+      ]
+    },
+    {
+      "id": "F1_CLASSROOM_NW",
+      "label": "Room C-101 - North-West Classroom (Ground Floor)",
+      "floor": 1,
+      "x": 18.8,
+      "y": 13.5,
+      "type": "room",
+      "signs": [
+        "ROOM C-101",
+        "C-101",
+        "C101",
+        "CLASSROOM 101"
+      ]
+    },
+    {
+      "id": "F1_HALL_NE",
+      "label": "Room C-102 - North-East Lecture Hall (Ground Floor)",
+      "floor": 1,
+      "x": 32.8,
+      "y": 13.5,
+      "type": "room",
+      "signs": [
+        "ROOM C-102",
+        "C-102",
+        "C102",
+        "LECTURE HALL 102"
+      ]
+    },
+    {
+      "id": "F1_ROOM_SW1",
+      "label": "Room C-103 - South-West Room 1 (Ground Floor)",
+      "floor": 1,
+      "x": 11.0,
+      "y": 5.5,
+      "type": "room",
+      "signs": [
+        "ROOM C-103",
+        "C-103",
+        "C103"
+      ]
+    },
+    {
+      "id": "F1_ROOM_SW2",
+      "label": "Room C-104 - South-West Room 2 (Ground Floor)",
+      "floor": 1,
+      "x": 12.3,
+      "y": 5.5,
+      "type": "room",
+      "signs": [
+        "ROOM C-104",
+        "C-104",
+        "C104"
+      ]
+    },
+    {
+      "id": "F1_ROOM_SE1",
+      "label": "Room C-105 - South-East Room 1 (Ground Floor)",
+      "floor": 1,
+      "x": 39.2,
+      "y": 5.5,
+      "type": "room",
+      "signs": [
+        "ROOM C-105",
+        "C-105",
+        "C105"
+      ]
+    },
+    {
+      "id": "F1_ROOM_SE2",
+      "label": "Room C-106 - South-East Room 2 (Ground Floor)",
+      "floor": 1,
+      "x": 40.5,
+      "y": 5.5,
+      "type": "room",
+      "signs": [
+        "ROOM C-106",
+        "C-106",
+        "C106"
+      ]
+    },
+    {
+      "id": "F1_RESTROOM_W",
+      "label": "West Restroom (Ground Floor)",
+      "floor": 1,
+      "x": 5.1,
+      "y": 13.5,
+      "type": "restroom",
+      "signs": [
+        "WEST RESTROOM F1",
+        "RESTROOM WEST 1",
+        "TOILET WEST F1"
+      ]
+    },
+    {
+      "id": "F1_RESTROOM_E",
+      "label": "East Restroom (Ground Floor)",
+      "floor": 1,
+      "x": 43.9,
+      "y": 13.5,
+      "type": "restroom",
+      "signs": [
+        "EAST RESTROOM F1",
+        "RESTROOM EAST 1",
+        "TOILET EAST F1"
+      ]
+    },
+    {
+      "id": "F1_RESTROOM_W_STALL",
+      "label": "West Restroom Cubicles (Ground Floor)",
+      "floor": 1,
+      "x": 6.1,
+      "y": 15.5,
+      "type": "restroom",
+      "signs": [
+        "WEST CUBICLES F1"
+      ]
+    },
+    {
+      "id": "F1_RESTROOM_E_STALL",
+      "label": "East Restroom Cubicles (Ground Floor)",
+      "floor": 1,
+      "x": 43.9,
+      "y": 15.5,
+      "type": "restroom",
+      "signs": [
+        "EAST CUBICLES F1"
+      ]
+    },
+    {
+      "id": "F2_CORR_W",
+      "label": "West Corridor (First Floor)",
+      "floor": 2,
+      "x": 2.0,
+      "y": 9.1,
+      "type": "corridor",
+      "signs": [
+        "WEST CORRIDOR F2",
+        "F2 WEST WING"
+      ]
+    },
+    {
+      "id": "F2_CORR_WC_W",
+      "label": "West Restroom Lobby (First Floor)",
+      "floor": 2,
+      "x": 5.1,
+      "y": 9.1,
+      "type": "corridor",
+      "signs": [
+        "WEST WASHROOM CORRIDOR F2"
+      ]
+    },
+    {
+      "id": "F2_CORR_SW",
+      "label": "South-West Corridor (First Floor)",
+      "floor": 2,
+      "x": 11.6,
+      "y": 9.1,
+      "type": "corridor",
+      "signs": [
+        "CORRIDOR C-203 C-204"
+      ]
+    },
+    {
+      "id": "F2_CORR_NW",
+      "label": "North-West Corridor (First Floor)",
+      "floor": 2,
+      "x": 18.8,
+      "y": 9.1,
+      "type": "corridor",
+      "signs": [
+        "CORRIDOR C-201"
+      ]
+    },
+    {
+      "id": "F2_CORR_CENTER",
+      "label": "Central Corridor (First Floor)",
+      "floor": 2,
+      "x": 25.4,
+      "y": 9.1,
+      "type": "lobby",
+      "signs": [
+        "CENTRAL CORRIDOR F2",
+        "FLOOR 2 LOBBY",
+        "CIVIL FLOOR 2"
+      ]
+    },
+    {
+      "id": "F2_CORR_SE",
+      "label": "South-East Corridor (First Floor)",
+      "floor": 2,
+      "x": 39.8,
+      "y": 9.1,
+      "type": "corridor",
+      "signs": [
+        "CORRIDOR C-205 C-206"
+      ]
+    },
+    {
+      "id": "F2_CORR_WC_E",
+      "label": "East Restroom Lobby (First Floor)",
+      "floor": 2,
+      "x": 43.9,
+      "y": 9.1,
+      "type": "corridor",
+      "signs": [
+        "EAST WASHROOM CORRIDOR F2"
+      ]
+    },
+    {
+      "id": "F2_CORR_E",
+      "label": "East Corridor (First Floor)",
+      "floor": 2,
+      "x": 47.0,
+      "y": 9.1,
+      "type": "corridor",
+      "signs": [
+        "EAST CORRIDOR F2",
+        "F2 EAST WING"
+      ]
+    },
+    {
+      "id": "F2_STAIRS_W",
+      "label": "West Stairwell (First Floor)",
+      "floor": 2,
+      "x": 0.4,
+      "y": 0.4,
+      "type": "stairs",
+      "signs": [
+        "WEST STAIRS F2",
+        "STAIRS WEST 2"
+      ]
+    },
+    {
+      "id": "F2_STAIRS_E",
+      "label": "East Stairwell (First Floor)",
+      "floor": 2,
+      "x": 47.0,
+      "y": 0.4,
+      "type": "stairs",
+      "signs": [
+        "EAST STAIRS F2",
+        "STAIRS EAST 2"
+      ]
+    },
+    {
+      "id": "F2_CLASSROOM_NW",
+      "label": "Room C-201 - North-West Classroom (First Floor)",
+      "floor": 2,
+      "x": 18.8,
+      "y": 13.5,
+      "type": "room",
+      "signs": [
+        "ROOM C-201",
+        "C-201",
+        "C201",
+        "CLASSROOM 201"
+      ]
+    },
+    {
+      "id": "F2_HALL_NE",
+      "label": "Room C-202 - North-East Lecture Hall (First Floor)",
+      "floor": 2,
+      "x": 32.8,
+      "y": 13.5,
+      "type": "room",
+      "signs": [
+        "ROOM C-202",
+        "C-202",
+        "C202",
+        "LECTURE HALL 202"
+      ]
+    },
+    {
+      "id": "F2_ROOM_SW1",
+      "label": "Room C-203 - South-West Room 1 (First Floor)",
+      "floor": 2,
+      "x": 11.0,
+      "y": 5.5,
+      "type": "room",
+      "signs": [
+        "ROOM C-203",
+        "C-203",
+        "C203"
+      ]
+    },
+    {
+      "id": "F2_ROOM_SW2",
+      "label": "Room C-204 - South-West Room 2 (First Floor)",
+      "floor": 2,
+      "x": 12.3,
+      "y": 5.5,
+      "type": "room",
+      "signs": [
+        "ROOM C-204",
+        "C-204",
+        "C204"
+      ]
+    },
+    {
+      "id": "F2_ROOM_SE1",
+      "label": "Room C-205 - South-East Room 1 (First Floor)",
+      "floor": 2,
+      "x": 39.2,
+      "y": 5.5,
+      "type": "room",
+      "signs": [
+        "ROOM C-205",
+        "C-205",
+        "C205"
+      ]
+    },
+    {
+      "id": "F2_ROOM_SE2",
+      "label": "Room C-206 - South-East Room 2 (First Floor)",
+      "floor": 2,
+      "x": 40.5,
+      "y": 5.5,
+      "type": "room",
+      "signs": [
+        "ROOM C-206",
+        "C-206",
+        "C206"
+      ]
+    },
+    {
+      "id": "F2_RESTROOM_W",
+      "label": "West Restroom (First Floor)",
+      "floor": 2,
+      "x": 5.1,
+      "y": 13.5,
+      "type": "restroom",
+      "signs": [
+        "WEST RESTROOM F2",
+        "RESTROOM WEST 2",
+        "TOILET WEST F2"
+      ]
+    },
+    {
+      "id": "F2_RESTROOM_E",
+      "label": "East Restroom (First Floor)",
+      "floor": 2,
+      "x": 43.9,
+      "y": 13.5,
+      "type": "restroom",
+      "signs": [
+        "EAST RESTROOM F2",
+        "RESTROOM EAST 2",
+        "TOILET EAST F2"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "source": "F0_CORR_W",
+      "target": "F0_CORR_WC_W",
+      "distance_meters": 3.1,
+      "has_stairs": false,
+      "width_meters": 3.2,
+      "door_type": "open"
+    },
+    {
+      "source": "F0_CORR_WC_W",
+      "target": "F0_CORR_SW",
+      "distance_meters": 6.5,
+      "has_stairs": false,
+      "width_meters": 3.2,
+      "door_type": "open"
+    },
+    {
+      "source": "F0_CORR_SW",
+      "target": "F0_CORR_NW",
+      "distance_meters": 7.2,
+      "has_stairs": false,
+      "width_meters": 3.2,
+      "door_type": "open"
+    },
+    {
+      "source": "F0_CORR_NW",
+      "target": "F0_CORR_CENTER",
+      "distance_meters": 6.6,
+      "has_stairs": false,
+      "width_meters": 3.2,
+      "door_type": "open"
+    },
+    {
+      "source": "F0_CORR_CENTER",
+      "target": "F0_CORR_SE",
+      "distance_meters": 14.4,
+      "has_stairs": false,
+      "width_meters": 3.2,
+      "door_type": "open"
+    },
+    {
+      "source": "F0_CORR_SE",
+      "target": "F0_CORR_WC_E",
+      "distance_meters": 4.1,
+      "has_stairs": false,
+      "width_meters": 3.2,
+      "door_type": "open"
+    },
+    {
+      "source": "F0_CORR_WC_E",
+      "target": "F0_CORR_E",
+      "distance_meters": 3.1,
+      "has_stairs": false,
+      "width_meters": 3.2,
+      "door_type": "open"
+    },
+    {
+      "source": "F0_CORR_W",
+      "target": "F0_STAIRS_W",
+      "distance_meters": 8.8,
+      "has_stairs": false,
+      "width_meters": 2.0,
+      "door_type": "open"
+    },
+    {
+      "source": "F0_CORR_E",
+      "target": "F0_STAIRS_E",
+      "distance_meters": 8.7,
+      "has_stairs": false,
+      "width_meters": 2.0,
+      "door_type": "open"
+    },
+    {
+      "source": "F0_ENTRANCE",
+      "target": "F0_CORR_CENTER",
+      "distance_meters": 7.1,
+      "has_stairs": false,
+      "width_meters": 2.4,
+      "door_type": "open"
+    },
+    {
+      "source": "F0_CORR_NW",
+      "target": "F0_CLASSROOM_NW",
+      "distance_meters": 4.4,
+      "has_stairs": false,
+      "width_meters": 1.0,
+      "door_type": "manual"
+    },
+    {
+      "source": "F0_CORR_CENTER",
+      "target": "F0_HALL_NE",
+      "distance_meters": 8.6,
+      "has_stairs": false,
+      "width_meters": 1.0,
+      "door_type": "manual"
+    },
+    {
+      "source": "F0_CORR_SE",
+      "target": "F0_HALL_NE",
+      "distance_meters": 8.3,
+      "has_stairs": false,
+      "width_meters": 1.0,
+      "door_type": "manual"
+    },
+    {
+      "source": "F0_CORR_SW",
+      "target": "F0_ROOM_SW1",
+      "distance_meters": 3.6,
+      "has_stairs": false,
+      "width_meters": 1.0,
+      "door_type": "manual"
+    },
+    {
+      "source": "F0_CORR_SW",
+      "target": "F0_ROOM_SW2",
+      "distance_meters": 3.7,
+      "has_stairs": false,
+      "width_meters": 1.0,
+      "door_type": "manual"
+    },
+    {
+      "source": "F0_CORR_SE",
+      "target": "F0_ROOM_SE1",
+      "distance_meters": 3.6,
+      "has_stairs": false,
+      "width_meters": 1.0,
+      "door_type": "manual"
+    },
+    {
+      "source": "F0_CORR_SE",
+      "target": "F0_ROOM_SE2",
+      "distance_meters": 3.7,
+      "has_stairs": false,
+      "width_meters": 1.0,
+      "door_type": "manual"
+    },
+    {
+      "source": "F0_CORR_WC_W",
+      "target": "F0_RESTROOM_W",
+      "distance_meters": 4.4,
+      "has_stairs": false,
+      "width_meters": 1.0,
+      "door_type": "manual"
+    },
+    {
+      "source": "F0_CORR_WC_E",
+      "target": "F0_RESTROOM_E",
+      "distance_meters": 4.4,
+      "has_stairs": false,
+      "width_meters": 1.0,
+      "door_type": "manual"
+    },
+    {
+      "source": "F0_RESTROOM_W",
+      "target": "F0_RESTROOM_W_STALL",
+      "distance_meters": 2.2,
+      "has_stairs": false,
+      "width_meters": 0.7,
+      "door_type": "manual"
+    },
+    {
+      "source": "F0_RESTROOM_E",
+      "target": "F0_RESTROOM_E_STALL",
+      "distance_meters": 2.0,
+      "has_stairs": false,
+      "width_meters": 0.7,
+      "door_type": "manual"
+    },
+    {
+      "source": "F1_CORR_W",
+      "target": "F1_CORR_WC_W",
+      "distance_meters": 3.1,
+      "has_stairs": false,
+      "width_meters": 3.2,
+      "door_type": "open"
+    },
+    {
+      "source": "F1_CORR_WC_W",
+      "target": "F1_CORR_SW",
+      "distance_meters": 6.5,
+      "has_stairs": false,
+      "width_meters": 3.2,
+      "door_type": "open"
+    },
+    {
+      "source": "F1_CORR_SW",
+      "target": "F1_CORR_NW",
+      "distance_meters": 7.2,
+      "has_stairs": false,
+      "width_meters": 3.2,
+      "door_type": "open"
+    },
+    {
+      "source": "F1_CORR_NW",
+      "target": "F1_CORR_CENTER",
+      "distance_meters": 6.6,
+      "has_stairs": false,
+      "width_meters": 3.2,
+      "door_type": "open"
+    },
+    {
+      "source": "F1_CORR_CENTER",
+      "target": "F1_CORR_SE",
+      "distance_meters": 14.4,
+      "has_stairs": false,
+      "width_meters": 3.2,
+      "door_type": "open"
+    },
+    {
+      "source": "F1_CORR_SE",
+      "target": "F1_CORR_WC_E",
+      "distance_meters": 4.1,
+      "has_stairs": false,
+      "width_meters": 3.2,
+      "door_type": "open"
+    },
+    {
+      "source": "F1_CORR_WC_E",
+      "target": "F1_CORR_E",
+      "distance_meters": 3.1,
+      "has_stairs": false,
+      "width_meters": 3.2,
+      "door_type": "open"
+    },
+    {
+      "source": "F1_CORR_W",
+      "target": "F1_STAIRS_W",
+      "distance_meters": 8.8,
+      "has_stairs": false,
+      "width_meters": 2.0,
+      "door_type": "open"
+    },
+    {
+      "source": "F1_CORR_E",
+      "target": "F1_STAIRS_E",
+      "distance_meters": 8.7,
+      "has_stairs": false,
+      "width_meters": 2.0,
+      "door_type": "open"
+    },
+    {
+      "source": "F1_CORR_NW",
+      "target": "F1_CLASSROOM_NW",
+      "distance_meters": 4.4,
+      "has_stairs": false,
+      "width_meters": 1.0,
+      "door_type": "manual"
+    },
+    {
+      "source": "F1_CORR_CENTER",
+      "target": "F1_HALL_NE",
+      "distance_meters": 8.6,
+      "has_stairs": false,
+      "width_meters": 1.0,
+      "door_type": "manual"
+    },
+    {
+      "source": "F1_CORR_SE",
+      "target": "F1_HALL_NE",
+      "distance_meters": 8.3,
+      "has_stairs": false,
+      "width_meters": 1.0,
+      "door_type": "manual"
+    },
+    {
+      "source": "F1_CORR_SW",
+      "target": "F1_ROOM_SW1",
+      "distance_meters": 3.6,
+      "has_stairs": false,
+      "width_meters": 1.0,
+      "door_type": "manual"
+    },
+    {
+      "source": "F1_CORR_SW",
+      "target": "F1_ROOM_SW2",
+      "distance_meters": 3.7,
+      "has_stairs": false,
+      "width_meters": 1.0,
+      "door_type": "manual"
+    },
+    {
+      "source": "F1_CORR_SE",
+      "target": "F1_ROOM_SE1",
+      "distance_meters": 3.6,
+      "has_stairs": false,
+      "width_meters": 1.0,
+      "door_type": "manual"
+    },
+    {
+      "source": "F1_CORR_SE",
+      "target": "F1_ROOM_SE2",
+      "distance_meters": 3.7,
+      "has_stairs": false,
+      "width_meters": 1.0,
+      "door_type": "manual"
+    },
+    {
+      "source": "F1_CORR_WC_W",
+      "target": "F1_RESTROOM_W",
+      "distance_meters": 4.4,
+      "has_stairs": false,
+      "width_meters": 1.0,
+      "door_type": "manual"
+    },
+    {
+      "source": "F1_CORR_WC_E",
+      "target": "F1_RESTROOM_E",
+      "distance_meters": 4.4,
+      "has_stairs": false,
+      "width_meters": 1.0,
+      "door_type": "manual"
+    },
+    {
+      "source": "F1_RESTROOM_W",
+      "target": "F1_RESTROOM_W_STALL",
+      "distance_meters": 2.2,
+      "has_stairs": false,
+      "width_meters": 0.7,
+      "door_type": "manual"
+    },
+    {
+      "source": "F1_RESTROOM_E",
+      "target": "F1_RESTROOM_E_STALL",
+      "distance_meters": 2.0,
+      "has_stairs": false,
+      "width_meters": 0.7,
+      "door_type": "manual"
+    },
+    {
+      "source": "F2_CORR_W",
+      "target": "F2_CORR_WC_W",
+      "distance_meters": 3.1,
+      "has_stairs": false,
+      "width_meters": 3.2,
+      "door_type": "open"
+    },
+    {
+      "source": "F2_CORR_WC_W",
+      "target": "F2_CORR_SW",
+      "distance_meters": 6.5,
+      "has_stairs": false,
+      "width_meters": 3.2,
+      "door_type": "open"
+    },
+    {
+      "source": "F2_CORR_SW",
+      "target": "F2_CORR_NW",
+      "distance_meters": 7.2,
+      "has_stairs": false,
+      "width_meters": 3.2,
+      "door_type": "open"
+    },
+    {
+      "source": "F2_CORR_NW",
+      "target": "F2_CORR_CENTER",
+      "distance_meters": 6.6,
+      "has_stairs": false,
+      "width_meters": 3.2,
+      "door_type": "open"
+    },
+    {
+      "source": "F2_CORR_CENTER",
+      "target": "F2_CORR_SE",
+      "distance_meters": 14.4,
+      "has_stairs": false,
+      "width_meters": 3.2,
+      "door_type": "open"
+    },
+    {
+      "source": "F2_CORR_SE",
+      "target": "F2_CORR_WC_E",
+      "distance_meters": 4.1,
+      "has_stairs": false,
+      "width_meters": 3.2,
+      "door_type": "open"
+    },
+    {
+      "source": "F2_CORR_WC_E",
+      "target": "F2_CORR_E",
+      "distance_meters": 3.1,
+      "has_stairs": false,
+      "width_meters": 3.2,
+      "door_type": "open"
+    },
+    {
+      "source": "F2_CORR_W",
+      "target": "F2_STAIRS_W",
+      "distance_meters": 8.8,
+      "has_stairs": false,
+      "width_meters": 2.0,
+      "door_type": "open"
+    },
+    {
+      "source": "F2_CORR_E",
+      "target": "F2_STAIRS_E",
+      "distance_meters": 8.7,
+      "has_stairs": false,
+      "width_meters": 2.0,
+      "door_type": "open"
+    },
+    {
+      "source": "F2_CORR_NW",
+      "target": "F2_CLASSROOM_NW",
+      "distance_meters": 4.4,
+      "has_stairs": false,
+      "width_meters": 1.0,
+      "door_type": "manual"
+    },
+    {
+      "source": "F2_CORR_CENTER",
+      "target": "F2_HALL_NE",
+      "distance_meters": 8.6,
+      "has_stairs": false,
+      "width_meters": 1.0,
+      "door_type": "manual"
+    },
+    {
+      "source": "F2_CORR_SE",
+      "target": "F2_HALL_NE",
+      "distance_meters": 8.3,
+      "has_stairs": false,
+      "width_meters": 1.0,
+      "door_type": "manual"
+    },
+    {
+      "source": "F2_CORR_SW",
+      "target": "F2_ROOM_SW1",
+      "distance_meters": 3.6,
+      "has_stairs": false,
+      "width_meters": 1.0,
+      "door_type": "manual"
+    },
+    {
+      "source": "F2_CORR_SW",
+      "target": "F2_ROOM_SW2",
+      "distance_meters": 3.7,
+      "has_stairs": false,
+      "width_meters": 1.0,
+      "door_type": "manual"
+    },
+    {
+      "source": "F2_CORR_SE",
+      "target": "F2_ROOM_SE1",
+      "distance_meters": 3.6,
+      "has_stairs": false,
+      "width_meters": 1.0,
+      "door_type": "manual"
+    },
+    {
+      "source": "F2_CORR_SE",
+      "target": "F2_ROOM_SE2",
+      "distance_meters": 3.7,
+      "has_stairs": false,
+      "width_meters": 1.0,
+      "door_type": "manual"
+    },
+    {
+      "source": "F2_CORR_WC_W",
+      "target": "F2_RESTROOM_W",
+      "distance_meters": 4.4,
+      "has_stairs": false,
+      "width_meters": 1.0,
+      "door_type": "manual"
+    },
+    {
+      "source": "F2_CORR_WC_E",
+      "target": "F2_RESTROOM_E",
+      "distance_meters": 4.4,
+      "has_stairs": false,
+      "width_meters": 1.0,
+      "door_type": "manual"
+    },
+    {
+      "source": "F0_STAIRS_W",
+      "target": "F1_STAIRS_W",
+      "distance_meters": 7.0,
+      "has_stairs": true,
+      "width_meters": 1.5,
+      "door_type": "open"
+    },
+    {
+      "source": "F1_STAIRS_W",
+      "target": "F2_STAIRS_W",
+      "distance_meters": 6.5,
+      "has_stairs": true,
+      "width_meters": 1.5,
+      "door_type": "open"
+    },
+    {
+      "source": "F0_STAIRS_E",
+      "target": "F1_STAIRS_E",
+      "distance_meters": 7.0,
+      "has_stairs": true,
+      "width_meters": 1.5,
+      "door_type": "open"
+    },
+    {
+      "source": "F1_STAIRS_E",
+      "target": "F2_STAIRS_E",
+      "distance_meters": 6.5,
+      "has_stairs": true,
+      "width_meters": 1.5,
+      "door_type": "open"
+    }
+  ]
+}

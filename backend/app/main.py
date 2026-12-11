@@ -1,4 +1,5 @@
 """FastAPI application entrypoint for the NAVIA Indoor Navigation Backend."""
+import os
 from typing import List, Dict, Any
 from fastapi import FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
@@ -17,8 +18,6 @@ app = FastAPI(
     version="1.0.0"
 )
 
-import os
-
 # Enable CORS for Flutter mobile apps and web tools (configurable via environment)
 cors_origins_env = os.getenv("CORS_ORIGINS", "*")
 allowed_origins = [orig.strip() for orig in cors_origins_env.split(",") if orig.strip()] if cors_origins_env != "*" else ["*"]
@@ -26,7 +25,7 @@ allowed_origins = [orig.strip() for orig in cors_origins_env.split(",") if orig.
 app.add_middleware(
     CORSMiddleware,
     allow_origins=allowed_origins,
-    allow_credentials=True,
+    allow_credentials=allowed_origins != ["*"],
     allow_methods=["*"],
     allow_headers=["*"],
 )
