@@ -75,7 +75,6 @@ class BleService {
   BluetoothDevice? _connectedDevice;
   BluetoothDevice? _lastKnownDevice;
   BluetoothCharacteristic? _rxCharacteristic;
-  BluetoothCharacteristic? _txCharacteristic;
 
   StreamSubscription<List<ScanResult>>? _scanSubscription;
   StreamSubscription<bool>? _isScanningSubscription;
@@ -380,7 +379,6 @@ class BleService {
       }
 
       _rxCharacteristic = foundRx;
-      _txCharacteristic = foundTx;
       await _subscribeToObstacleNotifications(foundTx);
 
       isConnectedNotifier.value = true;
@@ -564,7 +562,6 @@ class BleService {
     final deviceToDisconnect = _connectedDevice;
     _connectedDevice = null;
     _rxCharacteristic = null;
-    _txCharacteristic = null;
 
     try {
       await _notifySubscription?.cancel();
